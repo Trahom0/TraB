@@ -1,0 +1,2190 @@
+# English UI strings extracted (best-effort).
+# Review and translate to Arabic.
+
+; } function GuardiansRoute() { const navigate = useNavigate(); return
+; } function SponsorsRoute() { const navigate = useNavigate(); return
+; } function SponsorshipsRoute() { const navigate = useNavigate(); return
+; } function OrphanProfileRoute() { const navigate = useNavigate(); const { id } = useParams(); if (!id) return
+; return (
+); } function GuardianProfileRoute() { const navigate = useNavigate(); const { id } = useParams(); if (!id) return
+); } function SponsorProfileRoute() { const navigate = useNavigate(); const { id } = useParams(); if (!id) return
+); } function SponsorshipProfileRoute() { const navigate = useNavigate(); const { id } = useParams(); if (!id) return
+); } function App() { const isAuthenticated = authService.isAuthenticated(); const isAuthEnabled = import.meta.env.VITE_AUTH_ENABLED !== "false"; return (
+: isAuthenticated ?
+= 400 && error?.status
+; } export interface Orphan { id: string; name: string; age: number; gender: "male" | "female"; guardianId: string; guardianName: string; educationLevel: string; healthStatus: "good" | "needs_attention" | "critical"; sponsorshipStatus: "active" | "pending" | "inactive"; city: string; enrollmentDate: string; medicalRecords: Array
+; } export interface Sponsor { id: string; name: string; email: string; phone: string; city: string; totalContributions: number; activeSponsorships: number; joinDate: string; preferredPayment: string; status: "active" | "inactive"; } export interface Sponsorship { id: string; sponsorId: string; sponsorName: string; orphanId: string; orphanName: string; monthlyAmount: number; startDate: string; endDate?: string; status: "active" | "pending" | "completed" | "cancelled"; paymentFrequency: "monthly" | "quarterly" | "annual"; totalPaid: number; } export interface Transaction { id: string; date: string; type: "payment" | "donation" | "expense"; amount: number; status: "completed" | "pending" | "failed"; description: string; sponsorshipId?: string; sponsorName?: string; orphanName?: string; } export interface AuditLog { id: string; userId: string; userName: string; action: "create" | "update" | "delete" | "view"; entityType: "guardian" | "orphan" | "sponsor" | "sponsorship" | "transaction"; entityId: string; changes?: Record
+; timestamp: string; ipAddress: string; } export interface PaginatedResponse
+{ data: T[]; pagination: { total: number; page: number; limit: number; totalPages: number; }; } export interface PaginationParams { page?: number; limit?: number; } export interface FilterParams { search?: string; status?: string; city?: string; startDate?: string; endDate?: string; sortBy?: string; sortOrder?: "asc" | "desc"; [key: string]: string | number | undefined; } export type QueryParams = PaginationParams & FilterParams; export interface LoginCredentials { email: string; password: string; } export interface User { id: string; email: string; name: string; role: "admin" | "staff" | "viewer"; permissions: string[]; } export interface AuthResponse { user: User; token: string; refreshToken: string; } export interface ApiErrorResponse { success: false; error: { code: string; message: string; details?: any; }; } export interface ApiSuccessResponse
+{ success: true; data: T; message?: string; } export type ApiResponse
+= ApiSuccessResponse
+void; } const ToastContext = createContext
+{ if (type === "success") return toast.success(message); if (type === "error") return toast.error(message); return toast(message); }; return (
+{children}
+{ const statusMap: Record
+void }) { return (
+{guardian.status}
+Counts
+Revised
+Created
+View Details
+National ID
+Name
+Email
+Phone
+Created At
+); } export function GuardiansPage({ onViewGuardian }: GuardiansPageProps) { const [activeFilter, setActiveFilter] = useState
+("Active"); const [viewType, setViewType] = useState
+("list"); const [searchQuery, setSearchQuery] = useState(""); const [sortType, setSortType] = useState
+("createdAt"); const [sortDirection, setSortDirection] = useState
+{ if (sortType === "createdAt") { return sortDirection === "asc" ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(); } else if (sortType === "counts") { return sortDirection === "asc" ? a.counts - b.counts : b.counts - a.counts; } else if (sortType === "revised") { return sortDirection === "asc" ? a.revised - b.revised : b.revised - a.revised; } else if (sortType === "name") { return sortDirection === "asc" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name); } return 0; }); if (isLoading && source.length === 0) { return
+; } return (
+{isError && (
+Unable to load guardians from the API.
+Retry
+Orphan Management
+Guardians
+Manage and view all guardian records —
+Sort by:
+Date
+{sortDirection === "asc" ?
+} {sortDirection === "asc" ? "Ascending" : "Descending"}
+{viewType === "cards" ? (
+Trahom
+Welcome back
+{error && (
+{error}
+Password
+{loading ? "Signing in..." : "Sign In"}
+Secure access to Trahom Dashboard
+void; onSave: (data: Omit
+Promise
+; } const emptyForm: Omit
+= { sponsorId: "", sponsorName: "", orphanId: "", orphanName: "", monthlyAmount: 0, startDate: new Date().toISOString().split("T")[0], status: "pending", paymentFrequency: "monthly", totalPaid: 0, }; export default function SponsorshipModal({ sponsorship, onClose, onSave }: SponsorshipModalProps) { const [formData, setFormData] = useState
+{ if (sponsorship) { setFormData({ ...sponsorship }); } else { setFormData(emptyForm); } }, [sponsorship]); const handleChange = (e: React.ChangeEvent
+{ e.preventDefault(); if (!validate(formData)) return; setIsSubmitting(true); try { await onSave(formData); clearErrors(); } finally { setIsSubmitting(false); } }; return (
+Sponsor *
+Orphan *
+Monthly Amount *
+Payment Frequency *
+Monthly
+Quarterly
+Annual
+Start Date *
+Status
+Active
+Pending
+Completed
+Cancelled
+Cancel
+{isSubmitting ?
+Saving...
+: sponsorship ? "Update Sponsorship" : "Create Sponsorship"}
+; const isAuthenticated = authService.isAuthenticated(); const user = authService.getUser(); if (!isAuthenticated) { return
+user.permissions.includes(permission)); if (!hasPermission) { return
+; } } return
+{ if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(); }; export function OrphanProfile({ orphanId, onBack, onViewGuardian }: OrphanProfileProps) { const { data: orphan, isLoading, isError, refetch } = useOrphan(orphanId); const [selectedDocumentIndex, setSelectedDocumentIndex] = useState
+(null); const [isEditMode, setIsEditMode] = useState(false); const [editData, setEditData] = useState
+(null); const [showCreateSponsorshipModal, setShowCreateSponsorshipModal] = useState(false); const [showStatusConfirmationModal, setShowStatusConfirmationModal] = useState
+0) { setSelectedDocumentIndex(selectedDocumentIndex - 1); } else if (direction === "next" && selectedDocumentIndex
+window.removeEventListener("keydown", handleKeyDown); }, [selectedDocumentIndex, documents.length]); if (isLoading && !orphan) { return
+; } if (isError && !orphan) { return (
+Unable to load orphan
+Please check the API connection and try again.
+Orphan Profile
+{isEditMode ? (
+Edit Profile
+Review Actions
+Approve
+Incomplete
+Others
+{data.name}
+{data.status}
+{data.gender}
+Birth Date
+{formatDate(data.birthDate)} ({data.age} years)
+ID Number
+Code
+Documents Gallery
+{data.gallery.photo && (
+Photo
+)} {data.gallery.birthCertificate && (
+Birth Certificate
+)} {data.gallery.fatherDeathCertificate && (
+Father's Certificate
+)} {data.gallery.motherDeathCertificate && (
+Mother's Certificate
+Guardian Information
+View Profile
+Guardian Name
+{data.guardian.name}
+Relation
+{data.guardian.relation}
+{data.guardian.email}
+Phone Number
+{data.guardian.phoneNumber}
+Place
+{data.guardian.place}
+Health Status
+Current Status
+{data.healthStatus}
+Medical Needs
+{data.medicalNeeds}
+Sponsorship
+Assign Sponsor
+{data.sponsorship.isSponsored ? (
+Sponsor Name
+{data.sponsorship.sponsorName}
+Monthly Amount
+{data.sponsorship.monthlyAmount}
+Last Payment
+{formatDate(data.sponsorship.lastPaymentDate)}
+Not currently sponsored
+{data.status !== "Approved" && (
+Orphan must be approved before sponsorship can be assigned
+Siblings ({data.siblings.length})
+{sibling.name}
+{sibling.id}
+Age
+{sibling.age}
+{sibling.gender}
+{sibling.status}
+{sibling.isRevised ? (
+✓ Revised
+)} {selectedDocumentIndex
+Use
+arrow keys to navigate • Press
+ESC
+to close
+void; } function StatusConfirmationModal({ status, onConfirm, onCancel }: StatusConfirmationModalProps) { const [missingDocs, setMissingDocs] = useState
+{config.title}
+{config.message}
+Select Missing Documents:
+{ const DocIcon = doc.icon; const isChecked = missingDocs.includes(doc.id); return (
+{isChecked && (
+{doc.label}
+); })} {missingDocs.length === 0 && (
+Please select at least one document to continue
+{config.confirmText}
+{sponsor.status}
+Total
+Joined
+Sponsor
+Country
+Sponsorships
+); } export function SponsorsPage({ onViewSponsor }: SponsorsPageProps) { const [selectedFilter, setSelectedFilter] = useState
+("All"); const [searchQuery, setSearchQuery] = useState(""); const [viewType, setViewType] = useState
+{ const matchesFilter = selectedFilter === "All" || sponsor.status === selectedFilter; const matchesSearch = sponsor.name.toLowerCase().includes(searchQuery.toLowerCase()) || sponsor.id.toLowerCase().includes(searchQuery.toLowerCase()) || sponsor.email.toLowerCase().includes(searchQuery.toLowerCase()) || sponsor.country.toLowerCase().includes(searchQuery.toLowerCase()); return matchesFilter && matchesSearch; }); if (isLoading && sponsorsSource.length === 0) { return
+s.status === "Inactive").length, }; return (
+Unable to load sponsors from the API.
+Sponsorship Management
+Sponsors
+Total sponsors:
+Create Sponsor
+Create
+{filter}
+)} {filteredSponsors.length === 0 && (
+No sponsors found
+{showCreateModal && (
+{ onClose(); }, 2000); }; return (
+Create New Sponsor
+Add a new sponsor to the system
+{!submitted ? (
+Full Name *
+Email Address *
+Phone Number *
+Country *
+Sponsor Created Successfully!
+{name} has been added to the system
+Create Sponsorship
+{sponsorName ? `For ${sponsorName}` : "Add a new sponsorship"}
+Select Sponsor *
+{sponsor.name}
+{sponsor.id} • {sponsor.country}
+{selectedSponsor === sponsor.name && (
+No sponsors found matching "{searchQuery}"
+Select Orphan *
+{orphan.name}
+{orphan.id} • {orphan.age} years old
+{selectedOrphan === orphan.id && (
+No orphans found matching "{searchQuery}"
+Start Year *
+Start Month *
+Monthly Amount ($) *
+Suggested monthly amount: $150 - $250
+Start Date:
+{months[parseInt(month) - 1]} {year}
+Monthly Amount:
+${amount}
+Sponsorship Created Successfully!
+The sponsorship will start in {months[parseInt(month) - 1]} {year}
+; vitalsData?: Array
+; recentAlerts?: Array
+; demographics?: { maleOrphans?: number; femaleOrphans?: number; maleOrphansPercent?: string; femaleOrphansPercent?: string; averageAge?: number; ageRange?: string; fatherDeceased?: number; motherDeceased?: number; bothDeceased?: number; }; tasks?: Array
+; taskStats?: Array
+(typeof value === "number" ? value.toLocaleString() : "—"); export default function Dashboard() { const { data: stats, isLoading, error } = useQuery
+api.getDashboardStats({ signal }), }); if (isLoading) { return
+; } const errorMessage = error instanceof Error ? error.message : error ? "Failed to load dashboard" : null; const metrics = [ { title: "Total Orphans", value: formatNumber(stats?.totalOrphans), unit: "children", icon: Users, status: "good" as const, change: null, }, { title: "New Orphans", value: formatNumber(stats?.newOrphans), unit: "enrolled", icon: Users, status: "good" as const, change: null, }, { title: "Approved", value: formatNumber(stats?.approvedOrphans), unit: "orphans", icon: Users, status: "good" as const, change: null, }, { title: "Sponsored", value: formatNumber(stats?.sponsoredOrphans), unit: "orphans", icon: Heart, status: "good" as const, change: null, }, ]; return (
+{errorMessage && (
+{errorMessage}
+| void; } const emptyForm: Omit
+= { name: "", phone: "", email: "", address: "", city: "", verificationStatus: "pending", orphansCount: 0, joinDate: new Date().toISOString(), nationalId: "", relationshipType: "", documents: [], }; export default function GuardianModal({ guardian, onClose, onSave }: GuardianModalProps) { const [formData, setFormData] = useState
+{ e.preventDefault(); if (!validate(formData)) return; setSubmitting(true); try { await onSave(formData); clearErrors(); } finally { setSubmitting(false); } }; return (
+{errors[field.key] &&
+{submitting ? "Saving..." : "Save"}
+{ window.removeEventListener("online", handleOnline); window.removeEventListener("offline", handleOffline); }; }, []); if (isOnline) return null; return (
+You are offline. Some features may be unavailable.
+api.get
+API Status: {status}
+{sponsorship.status}
+Start Date
+Next Payment
+); } export function SponsorshipsPage({ onViewSponsorship }: SponsorshipsPageProps) { const [selectedFilter, setSelectedFilter] = useState
+{ const matchesFilter = selectedFilter === "All" || s.status === selectedFilter; const matchesSearch = s.sponsorName.toLowerCase().includes(searchQuery.toLowerCase()) || s.orphanName.toLowerCase().includes(searchQuery.toLowerCase()); return matchesFilter && matchesSearch; }); if (isLoading && source.length === 0) { return
+Unable to load sponsorships from the API.
+Active Sponsorships
+Total:
+{viewType === "card" ? (
+Orphan
+)} {filtered.length === 0 && (
+No sponsorships found
+0 ? "↑" : "↓"} ${Math.abs(change)}%` : "—"}
+{title}
+{value}
+= { name: "", email: "", phone: "", city: "", totalContributions: 0, activeSponsorships: 0, joinDate: new Date().toISOString().split("T")[0], preferredPayment: "", status: "active", }; export default function SponsorModal({ sponsor, onClose, onSave }: SponsorModalProps) { const [formData, setFormData] = useState
+{ if (sponsor) { setFormData({ ...sponsor }); } else { setFormData(emptyForm); } }, [sponsor]); const handleChange = (e: React.ChangeEvent
+Name *
+{errors.name &&
+Email *
+{errors.email &&
+Phone *
+{errors.phone &&
+City *
+{errors.city &&
+Preferred Payment *
+{errors.preferredPayment &&
+Inactive
+: sponsor ? "Update Sponsor" : "Create Sponsor"}
+= { completed: "Completed", pending: "Pending", failed: "Failed", refunded: "Refunded", }; return { id: t.id, sponsorName: (t as any).sponsorName ?? "", orphanName: (t as any).orphanName ?? undefined, amount: t.amount, currency: (t as any).currency ?? "USD", date: t.date ?? "", type: (t as any).type ?? "", status: statusMap[String(t.status || "").toLowerCase()] || "Completed", paymentMethod: (t as any).method ?? (t as any).paymentMethod, }; }; export function TransactionsPage() { const [statusFilter, setStatusFilter] = useState
+("All"); const [searchQuery, setSearchQuery] = useState(""); const [sort, setSort] = useState
+{ if (sort === "date-desc") return new Date(b.date).getTime() - new Date(a.date).getTime(); if (sort === "date-asc") return new Date(a.date).getTime() - new Date(b.date).getTime(); if (sort === "amount-desc") return (b.amount || 0) - (a.amount || 0); if (sort === "amount-asc") return (a.amount || 0) - (b.amount || 0); return 0; }); if (isLoading && source.length === 0) { return
+Unable to load transactions from the API.
+Financials
+Transactions
+Total records:
+{status}
+Amount
+{txn.orphanName &&
+{formatDate(txn.date)}
+{filtered.length === 0 && (
+No transactions found
+= { name: "", age: 0, gender: "male", guardianId: "", guardianName: "", educationLevel: "", healthStatus: "good", sponsorshipStatus: "pending", city: "", enrollmentDate: new Date().toISOString().split("T")[0], medicalRecords: [], }; export default function OrphanModal({ orphan, onClose, onSave }: OrphanModalProps) { const [formData, setFormData] = useState
+{ if (orphan) { setFormData({ ...orphan }); } }, [orphan]); const handleChange = (e: React.ChangeEvent
+Age *
+{errors.age &&
+Gender *
+Male
+Female
+Guardian *
+Education Level *
+Health Status *
+Good
+Needs attention
+Critical
+Enrollment Date *
+: orphan ? "Update Orphan" : "Create Orphan"}
+{ if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(); }; export function UserManagementPage() { const [activeTab, setActiveTab] = useState
+("users"); const [searchQuery, setSearchQuery] = useState(""); const [showRoleModal, setShowRoleModal] = useState(false); const [editingRole, setEditingRole] = useState
+(null); const [showUserModal, setShowUserModal] = useState(false); const [editingUser, setEditingUser] = useState
+(null); const [showResetPasswordModal, setShowResetPasswordModal] = useState(false); const [resetPasswordUser, setResetPasswordUser] = useState
+{ if (!acc[perm.category]) { acc[perm.category] = []; } acc[perm.category].push(perm); return acc; }, {} as Record
+); return (
+System Administration
+User Management
+Users
+Roles
+Permissions
+{activeTab !== "permissions" && (
+Add {activeTab === "users" ? "User" : "Role"}
+)} {activeTab === "roles" && (
+)} {activeTab === "permissions" && (
+{user.name}
+{user.email}
+Last Login
+{formatDate(user.lastLogin)}
+{user.status}
+No users found
+Try adjusting your search criteria
+{role.name}
+{role.description}
+{role.permissions.length} granted
+{role.userCount} assigned
+No roles found
+); } function PermissionsTab({ permissionsByCategory }: { permissionsByCategory: Record
+}) { return (
+{permission.name}
+{permission.description}
+{permission.key}
+No permissions found
+void }) { const [selectedPermissions, setSelectedPermissions] = useState
+p !== permKey) : [...prev, permKey] ); }; return (
+{role ? "Edit Role" : "Create New Role"}
+Role Name
+Description
+Permissions ({selectedPermissions.length} selected)
+{role ? "Update Role" : "Create Role"}
+void }) { const [userName, setUserName] = useState(user?.name || ""); const [userEmail, setUserEmail] = useState(user?.email || ""); const [userRole, setUserRole] = useState(user?.role || ""); const [userStatus, setUserStatus] = useState(user?.status || "Active"); return (
+{user ? "Edit User" : "Create New User"}
+Role
+Suspended
+{user ? "Update User" : "Create User"}
+void }) { const [resetMethod, setResetMethod] = useState
+Reset Password
+{user?.name} ({user?.email})
+Reset Method
+Send Reset Link
+Email to user
+Set Manually
+Direct reset
+{!linkSent ? (
+Send Password Reset Link
+A secure password reset link will be sent to
+. The link will expire in 24 hours.
+The user will receive an email with instructions to create a new password
+Reset Link Sent!
+Password reset instructions have been sent to {user?.email}
+New Password
+Confirm Password
+Password must be at least 8 characters with letters and numbers
+{linkSent ? "Close" : "Cancel"}
+{!linkSent && (
+{resetMethod === "link" ? (
+{ if (!value) return fallback; const date = new Date(value); return Number.isNaN(date.getTime()) ? fallback : date.toLocaleDateString(); }; export function SponsorshipProfile({ sponsorshipId, onBack, onViewSponsor, onViewOrphan }: SponsorshipProfileProps) { const { data: sponsorship, isLoading, isError, refetch } = useSponsorship(sponsorshipId); const data: SponsorshipProfileData = { id: sponsorship?.id ?? sponsorshipId, sponsorId: sponsorship?.sponsorId ?? "", sponsorName: sponsorship?.sponsorName ?? "", orphanId: sponsorship?.orphanId ?? "", orphanName: sponsorship?.orphanName ?? "", monthlyAmount: sponsorship?.monthlyAmount ? `$${sponsorship.monthlyAmount}` : "", totalDonated: sponsorship?.totalPaid ? `$${sponsorship.totalPaid}` : "", startDate: sponsorship?.startDate ?? "", status: sponsorship?.status ?? "Unknown", nextPayment: "", duration: "", transactions: [], }; if (isLoading && !sponsorship) { return
+; } if (isError && !sponsorship) { return (
+Unable to load sponsorship
+Sponsorship Details
+{data.id}
+Sponsorship ID
+{formatDate(data.startDate)}
+Duration
+Financial Summary
+Total Donated
+Total Payments
+Sponsorship Parties
+Sponsor ID
+Orphan ID
+Transaction History ({data.transactions.length})
+{transaction.type}
+{transaction.id}
+{formatDate(transaction.date)}
+{transaction.amount}
+{transaction.status}
+{data.transactions.length === 0 && (
+No transactions yet
+Unauthorized
+You do not have permission to view this page.
+Go Home
+Today's Tasks
+{progressValue}
+Daily Progress
+{stat.value}
+{stat.label}
+{item.completed &&
+{item.text}
+View All Tasks
+Recent Alerts
+{ const Icon = iconMap[alert.type as keyof typeof iconMap]; const colors = colorMap[alert.type as keyof typeof colorMap]; return (
+{alert.title}
+{alert.message}
+{alert.time}
+{label && (
+{label}
+{option}
+{ if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(); }; export function GuardianProfile({ guardianId, onBack, onViewOrphan }: GuardianProfileProps) { const { data: guardian, isLoading, isError, refetch } = useGuardian(guardianId); const data: GuardianProfileData = { id: guardian?.id ?? guardianId, nationalId: guardian?.nationalId ?? "", name: guardian?.name ?? "", email: guardian?.email ?? "", phoneNumber: guardian?.phone ?? "", place: guardian?.address ?? guardian?.city ?? "", counts: guardian?.orphansCount ?? 0, revised: 0, createdAt: guardian?.joinDate ?? "", status: guardian?.verificationStatus ?? "Unknown", orphans: [], }; if (isLoading && !guardian) { return
+; } if (isError && !guardian) { return (
+Unable to load guardian
+Guardian Profile
+Guardian ID
+Location
+{formatDate(data.createdAt)}
+Statistics
+Total Orphans
+of {data.counts}
+Pending Review
+{data.counts - data.revised}
+Orphans Under Support ({data.orphans.length})
+{orphan.id}
+{orphan.age}
+{formatDate(orphan.birthDate)}
+{orphan.gender}
+{orphan.status}
+{orphan.isRevised ? (
+{data.orphans.length === 0 && (
+No orphans under this guardian's care
+Welcome back,
+Trahom Dashboard
+Weekly Activity
+School attendance & tutoring sessions •
+On track
+Attendance
+Tutoring
+Orphan Type
+Siblings
+Signed Up
+Type
+Count
+View
+); } export function OrphansPage({ onViewOrphan }: OrphansPageProps) { const [activeFilter, setActiveFilter] = useState
+("New"); const [viewType, setViewType] = useState
+("dateSignedUp"); const [sortDirection, setSortDirection] = useState
+{ if (sortType === "dateSignedUp") { return sortDirection === "asc" ? getDateValue(a.dateSignedUp) - getDateValue(b.dateSignedUp) : getDateValue(b.dateSignedUp) - getDateValue(a.dateSignedUp); } else if (sortType === "siblingCount") { return sortDirection === "asc" ? a.siblingCount - b.siblingCount : b.siblingCount - a.siblingCount; } else if (sortType === "revisedCount") { return sortDirection === "asc" ? a.revisedCount - b.revisedCount : b.revisedCount - a.revisedCount; } else if (sortType === "age") { return sortDirection === "asc" ? a.age - b.age : b.age - a.age; } return 0; }); if (isLoading && orphansSource.length === 0) { return
+Unable to load orphans from the API.
+Orphans
+Manage and view all orphan records —
+Date Signed Up
+{sortType === "dateSignedUp" && ( sortDirection === "desc" ?
+Sibling Count
+{sortType === "siblingCount" && ( sortDirection === "desc" ?
+Revised Count
+{sortType === "revisedCount" && ( sortDirection === "desc" ?
+{sortType === "age" && ( sortDirection === "desc" ?
+Showing
+{activeFilter.toLowerCase()} orphan{filteredOrphans.length !== 1 ? 's' : ''}
+)} {filteredOrphans.length === 0 && (
+No orphans found matching your criteria
+void; } const navItems: NavItem[] = [ { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, subItems: [ { id: "overview", label: "Overview" }, { id: "analytics", label: "Analytics" }, { id: "reports", label: "Reports" }, ] }, { id: "user-management", label: "User Management", icon: Users, }, { id: "orphan-management", label: "Orphan Management", icon: Heart, subItems: [ { id: "orphans", label: "Orphans" }, { id: "guardians", label: "Guardians" }, ] }, { id: "sponsorship", label: "Sponsorship", icon: DollarSign, subItems: [ { id: "sponsors", label: "Sponsors" }, { id: "sponsorships", label: "Sponsorships" }, { id: "transactions", label: "Transactions" }, { id: "reports", label: "Reports" }, ] }, { id: "programs", label: "Programs", icon: Briefcase, subItems: [ { id: "education", label: "Education" }, { id: "vocational", label: "Vocational Training" }, { id: "recreation", label: "Recreation" }, { id: "counseling", label: "Counseling" }, { id: "schedule", label: "Schedule" }, ] }, { id: "healthcare", label: "Healthcare", icon: Activity, subItems: [ { id: "checkups", label: "Health Checkups" }, { id: "vaccination", label: "Vaccination Records" }, { id: "medical-history", label: "Medical History" }, { id: "appointments", label: "Appointments" }, { id: "prescriptions", label: "Prescriptions" }, ] }, ]; export function Sidebar({ onNavigate }: SidebarProps) { const [activeItem, setActiveItem] = useState("dashboard"); const [expandedItems, setExpandedItems] = useState
+{ setActiveSubItem(subItemId); if (onNavigate) { onNavigate(itemId, subItemId); } }; return (
+Trahom
+Management
+{ const Icon = item.icon; const isExpanded = expandedItems.includes(item.id); const isActive = activeItem === item.id; return (
+{item.subItems && (
+{ const isSubActive = activeSubItem === subItem.id; return (
+{subItem.label}
+Need Support?
+Contact our team for assistance
+Get Help
+Weekly Enrollment
+Children enrolled & meals served •
+Enrolled
+Meals Served
+(typeof value === "number" ? value.toFixed(2) : "—"); export function QuickStats({ data }: { data?: QuickStatsData }) { return (
+Demographics
+Male Orphans
+{formatNumber(data?.maleOrphans)}
+{data?.maleOrphansPercent || "—"}
+Female Orphans
+{formatNumber(data?.femaleOrphans)}
+{data?.femaleOrphansPercent || "—"}
+Average Age
+{formatDecimal(data?.averageAge)}
+years
+{data?.ageRange ? `between ${data.ageRange}` : "—"}
+Parental Status
+Father Deceased
+Mother Deceased
+Both Deceased
+{ if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(); }; export function SponsorProfile({ sponsorId, onBack, onViewOrphan }: SponsorProfileProps) { const { data: sponsor, isLoading, isError, refetch } = useSponsor(sponsorId); const data: SponsorProfileData = { id: sponsor?.id ?? sponsorId, name: sponsor?.name ?? "", email: sponsor?.email ?? "", phoneNumber: sponsor?.phone ?? "", country: sponsor?.city ?? "", city: sponsor?.city ?? "", totalDonations: sponsor?.totalContributions ? `$${sponsor.totalContributions}` : "", monthlyAmount: "", sponsorships: sponsor?.activeSponsorships ?? 0, status: sponsor?.status ?? "Unknown", joinedDate: sponsor?.joinDate ?? "", lastDonation: "", sponsoredOrphans: [], recentTransactions: [], }; if (isLoading && !sponsor) { return
+; } if (isError && !sponsor) { return (
+Unable to load sponsor
+Sponsor Profile
+City
+Member Since
+{formatDate(data.joinedDate)}
+Financial Overview
+Total Donations
+Monthly Contribution
+Last Donation
+{formatDate(data.lastDonation)}
+Sponsored Orphans ({data.sponsoredOrphans.length})
+{orphan.monthlyAmount}
+{data.sponsoredOrphans.length === 0 && (
+No active sponsorships
+Recent Transactions
+{data.recentTransactions.length === 0 && (
+) { return
+; } function AlertDialogTrigger({ ...props }: React.ComponentProps
+) { return (
+); } function AlertDialogPortal({ ...props }: React.ComponentProps
+); } function AlertDialogOverlay({ className, ...props }: React.ComponentProps
+); } function AlertDialogContent({ className, ...props }: React.ComponentProps
+); } function AlertDialogHeader({ className, ...props }: React.ComponentProps
+); } function AlertDialogFooter({ className, ...props }: React.ComponentProps
+); } function AlertDialogTitle({ className, ...props }: React.ComponentProps
+); } function AlertDialogDescription({ className, ...props }: React.ComponentProps
+); } function AlertDialogAction({ className, ...props }: React.ComponentProps
+); } function AlertDialogCancel({ className, ...props }: React.ComponentProps
+); } function PaginationContent({ className, ...props }: React.ComponentProps
+); } function PaginationItem({ ...props }: React.ComponentProps
+; } type PaginationLinkProps = { isActive?: boolean; } & Pick
+& React.ComponentProps
+; function PaginationLink({ className, isActive, size = "icon", ...props }: PaginationLinkProps) { return (
+); } function PaginationPrevious({ className, ...props }: React.ComponentProps
+Previous
+); } function PaginationNext({ className, ...props }: React.ComponentProps
+Next
+); } function PaginationEllipsis({ className, ...props }: React.ComponentProps
+More pages
+); } function TabsList({ className, ...props }: React.ComponentProps
+); } function TabsTrigger({ className, ...props }: React.ComponentProps
+); } function TabsContent({ className, ...props }: React.ComponentProps
+); } function CardHeader({ className, ...props }: React.ComponentProps
+); } function CardTitle({ className, ...props }: React.ComponentProps
+); } function CardDescription({ className, ...props }: React.ComponentProps
+); } function CardAction({ className, ...props }: React.ComponentProps
+); } function CardContent({ className, ...props }: React.ComponentProps
+); } function CardFooter({ className, ...props }: React.ComponentProps
+Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max], [value, defaultValue, min, max], ); return (
+; } function PopoverTrigger({ ...props }: React.ComponentProps
+; } function PopoverContent({ className, align = "center", sideOffset = 4, ...props }: React.ComponentProps
+); } function PopoverAnchor({ ...props }: React.ComponentProps
+& { containerClassName?: string; }) { return (
+); } function InputOTPGroup({ className, ...props }: React.ComponentProps
+); } function InputOTPSlot({ index, className, ...props }: React.ComponentProps
+& { index: number; }) { const inputOTPContext = React.useContext(OTPInputContext); const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}; return (
+{char} {hasFakeCaret && (
+); } function InputOTPSeparator({ ...props }: React.ComponentProps
+} ); }; type ChartContextProps = { config: ChartConfig; }; const ChartContext = React.createContext
+(null); function useChart() { const context = React.useContext(ChartContext); if (!context) { throw new Error("useChart must be used within a
+"); } return context; } function ChartContainer({ id, className, children, config, ...props }: React.ComponentProps
+& { config: ChartConfig; children: React.ComponentProps
+config.theme || config.color, ); if (!colorConfig.length) { return null; } return (
+); }; const ChartTooltip = RechartsPrimitive.Tooltip; function ChartTooltipContent({ active, payload, className, indicator = "dot", hideLabel = false, hideIndicator = false, label, labelFormatter, labelClassName, formatter, color, nameKey, labelKey, }: React.ComponentProps
+{ if (hideLabel || !payload?.length) { return null; } const [item] = payload; const key = `${labelKey || item?.dataKey || item?.name || "value"}`; const itemConfig = getPayloadConfigFromPayload(config, item, key); const value = !labelKey && typeof label === "string" ? config[label as keyof typeof config]?.label || label : itemConfig?.label; if (labelFormatter) { return (
+{labelFormatter(value, payload)}
+); } if (!value) { return null; } return
+; }, [ label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey, ]); if (!active || !payload?.length) { return null; } const nestLabel = payload.length === 1 && indicator !== "dot"; return (
+{!nestLabel ? tooltipLabel : null}
+{ const key = `${nameKey || item.name || item.dataKey || "value"}`; const itemConfig = getPayloadConfigFromPayload(config, item, key); const indicatorColor = color || item.payload.fill || item.color; return (
+{formatter && item?.value !== undefined && item.name ? ( formatter(item.value, item.name, item, index, item.payload) ) : (
+{itemConfig?.icon ? (
+) : ( !hideIndicator && (
+{nestLabel ? tooltipLabel : null}
+{itemConfig?.label || item.name}
+{item.value && (
+{item.value.toLocaleString()}
+); } const ChartLegend = RechartsPrimitive.Legend; function ChartLegendContent({ className, hideIcon = false, payload, verticalAlign = "bottom", nameKey, }: React.ComponentProps
+& Pick
+& { hideIcon?: boolean; nameKey?: string; }) { const { config } = useChart(); if (!payload?.length) { return null; } return (
+{ const key = `${nameKey || item.dataKey || "value"}`; const itemConfig = getPayloadConfigFromPayload(config, item, key); return (
+{itemConfig?.icon && !hideIcon ? (
+)} {itemConfig?.label}
+; } function HoverCardTrigger({ ...props }: React.ComponentProps
+); } function HoverCardContent({ className, align = "center", sideOffset = 4, ...props }: React.ComponentProps
+; } function SheetTrigger({ ...props }: React.ComponentProps
+; } function SheetClose({ ...props }: React.ComponentProps
+; } function SheetPortal({ ...props }: React.ComponentProps
+; } function SheetOverlay({ className, ...props }: React.ComponentProps
+); } function SheetContent({ className, children, side = "right", ...props }: React.ComponentProps
+& { side?: "top" | "right" | "bottom" | "left"; }) { return (
+Close
+); } function SheetHeader({ className, ...props }: React.ComponentProps
+); } function SheetFooter({ className, ...props }: React.ComponentProps
+); } function SheetTitle({ className, ...props }: React.ComponentProps
+); } function SheetDescription({ className, ...props }: React.ComponentProps
+); } function ScrollBar({ className, orientation = "vertical", ...props }: React.ComponentProps
+); } function ResizablePanel({ ...props }: React.ComponentProps
+; } function ResizableHandle({ withHandle, className, ...props }: React.ComponentProps
+& { withHandle?: boolean; }) { return (
+{withHandle && (
+{ const { theme = "system" } = useTheme(); return (
+& { viewport?: boolean; }) { return (
+{children} {viewport &&
+); } function NavigationMenuList({ className, ...props }: React.ComponentProps
+); } function NavigationMenuItem({ className, ...props }: React.ComponentProps
+{children}{" "}
+); } function NavigationMenuContent({ className, ...props }: React.ComponentProps
+); } function NavigationMenuViewport({ className, ...props }: React.ComponentProps
+); } function NavigationMenuLink({ className, ...props }: React.ComponentProps
+); } function NavigationMenuIndicator({ className, ...props }: React.ComponentProps
+{ setIsMobile(window.innerWidth
+; } function AccordionItem({ className, ...props }: React.ComponentProps
+); } function AccordionTrigger({ className, children, ...props }: React.ComponentProps
+); } function AccordionContent({ className, children, ...props }: React.ComponentProps
+; } function DrawerTrigger({ ...props }: React.ComponentProps
+; } function DrawerPortal({ ...props }: React.ComponentProps
+; } function DrawerClose({ ...props }: React.ComponentProps
+; } function DrawerOverlay({ className, ...props }: React.ComponentProps
+); } function DrawerContent({ className, children, ...props }: React.ComponentProps
+); } function DrawerHeader({ className, ...props }: React.ComponentProps
+); } function DrawerFooter({ className, ...props }: React.ComponentProps
+); } function DrawerTitle({ className, ...props }: React.ComponentProps
+); } function DrawerDescription({ className, ...props }: React.ComponentProps
+); } function Tooltip({ ...props }: React.ComponentProps
+); } function TooltipTrigger({ ...props }: React.ComponentProps
+; } function TooltipContent({ className, sideOffset = 0, children, ...props }: React.ComponentProps
+& VariantProps
+); } function AlertTitle({ className, ...props }: React.ComponentProps
+); } function AlertDescription({ className, ...props }: React.ComponentProps
+; } function BreadcrumbList({ className, ...props }: React.ComponentProps
+); } function BreadcrumbItem({ className, ...props }: React.ComponentProps
+); } function BreadcrumbLink({ asChild, className, ...props }: React.ComponentProps
+& { asChild?: boolean; }) { const Comp = asChild ? Slot : "a"; return (
+); } function BreadcrumbPage({ className, ...props }: React.ComponentProps
+); } function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps
+{children ??
+); } function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps
+More
+); } function RadioGroupItem({ className, ...props }: React.ComponentProps
+); } function CommandDialog({ title = "Command Palette", description = "Search for a command to run...", children, ...props }: React.ComponentProps
+& { title?: string; description?: string; }) { return (
+); } function CommandInput({ className, ...props }: React.ComponentProps
+); } function CommandList({ className, ...props }: React.ComponentProps
+); } function CommandEmpty({ ...props }: React.ComponentProps
+); } function CommandGroup({ className, ...props }: React.ComponentProps
+); } function CommandSeparator({ className, ...props }: React.ComponentProps
+); } function CommandItem({ className, ...props }: React.ComponentProps
+); } function CommandShortcut({ className, ...props }: React.ComponentProps
+>({ size: "default", variant: "default", }); function ToggleGroup({ className, variant, size, children, ...props }: React.ComponentProps
+); } function ToggleGroupItem({ className, children, variant, size, ...props }: React.ComponentProps
+) { const context = React.useContext(ToggleGroupContext); return (
+); } function AvatarImage({ className, ...props }: React.ComponentProps
+); } function AvatarFallback({ className, ...props }: React.ComponentProps
+); } function MenubarMenu({ ...props }: React.ComponentProps
+; } function MenubarGroup({ ...props }: React.ComponentProps
+; } function MenubarPortal({ ...props }: React.ComponentProps
+; } function MenubarRadioGroup({ ...props }: React.ComponentProps
+); } function MenubarTrigger({ className, ...props }: React.ComponentProps
+); } function MenubarContent({ className, align = "start", alignOffset = -4, sideOffset = 8, ...props }: React.ComponentProps
+); } function MenubarItem({ className, inset, variant = "default", ...props }: React.ComponentProps
+& { inset?: boolean; variant?: "default" | "destructive"; }) { return (
+); } function MenubarCheckboxItem({ className, children, checked, ...props }: React.ComponentProps
+); } function MenubarRadioItem({ className, children, ...props }: React.ComponentProps
+); } function MenubarLabel({ className, inset, ...props }: React.ComponentProps
+& { inset?: boolean; }) { return (
+); } function MenubarSeparator({ className, ...props }: React.ComponentProps
+); } function MenubarShortcut({ className, ...props }: React.ComponentProps
+); } function MenubarSub({ ...props }: React.ComponentProps
+; } function MenubarSubTrigger({ className, inset, children, ...props }: React.ComponentProps
+); } function MenubarSubContent({ className, ...props }: React.ComponentProps
+; } function DialogTrigger({ ...props }: React.ComponentProps
+; } function DialogPortal({ ...props }: React.ComponentProps
+; } function DialogClose({ ...props }: React.ComponentProps
+; } function DialogOverlay({ className, ...props }: React.ComponentProps
+); } function DialogContent({ className, children, ...props }: React.ComponentProps
+); } function DialogHeader({ className, ...props }: React.ComponentProps
+); } function DialogFooter({ className, ...props }: React.ComponentProps
+); } function DialogTitle({ className, ...props }: React.ComponentProps
+); } function DialogDescription({ className, ...props }: React.ComponentProps
+& { asChild?: boolean }) { const Comp = asChild ? Slot : "span"; return (
+void; }; const SidebarContext = React.createContext
+(null); function useSidebar() { const context = React.useContext(SidebarContext); if (!context) { throw new Error("useSidebar must be used within a SidebarProvider."); } return context; } function SidebarProvider({ defaultOpen = true, open: openProp, onOpenChange: setOpenProp, className, style, children, ...props }: React.ComponentProps
+({ state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, }), [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar], ); return (
+); } function Sidebar({ side = "left", variant = "sidebar", collapsible = "offcanvas", className, children, ...props }: React.ComponentProps
+& { side?: "left" | "right"; variant?: "sidebar" | "floating" | "inset"; collapsible?: "offcanvas" | "icon" | "none"; }) { const { isMobile, state, openMobile, setOpenMobile } = useSidebar(); if (collapsible === "none") { return (
+); } if (isMobile) { return (
+Sidebar
+Displays the mobile sidebar.
+); } return (
+); } function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps
+) { const { toggleSidebar } = useSidebar(); return (
+Toggle Sidebar
+); } function SidebarRail({ className, ...props }: React.ComponentProps
+); } function SidebarInset({ className, ...props }: React.ComponentProps
+); } function SidebarInput({ className, ...props }: React.ComponentProps
+); } function SidebarHeader({ className, ...props }: React.ComponentProps
+); } function SidebarFooter({ className, ...props }: React.ComponentProps
+); } function SidebarSeparator({ className, ...props }: React.ComponentProps
+); } function SidebarContent({ className, ...props }: React.ComponentProps
+); } function SidebarGroup({ className, ...props }: React.ComponentProps
+); } function SidebarGroupLabel({ className, asChild = false, ...props }: React.ComponentProps
+& { asChild?: boolean }) { const Comp = asChild ? Slot : "div"; return (
+); } function SidebarGroupAction({ className, asChild = false, ...props }: React.ComponentProps
+& { asChild?: boolean }) { const Comp = asChild ? Slot : "button"; return (
+); } function SidebarGroupContent({ className, ...props }: React.ComponentProps
+); } function SidebarMenu({ className, ...props }: React.ComponentProps
+); } function SidebarMenuItem({ className, ...props }: React.ComponentProps
+& { asChild?: boolean; isActive?: boolean; tooltip?: string | React.ComponentProps
+; } & VariantProps
+) { const Comp = asChild ? Slot : "button"; const { isMobile, state } = useSidebar(); const button = (
+); if (!tooltip) { return button; } if (typeof tooltip === "string") { tooltip = { children: tooltip, }; } return (
+); } function SidebarMenuAction({ className, asChild = false, showOnHover = false, ...props }: React.ComponentProps
+& { asChild?: boolean; showOnHover?: boolean; }) { const Comp = asChild ? Slot : "button"; return (
+); } function SidebarMenuBadge({ className, ...props }: React.ComponentProps
+); } function SidebarMenuSkeleton({ className, showIcon = false, ...props }: React.ComponentProps
+{ return `${Math.floor(Math.random() * 40) + 50}%`; }, []); return (
+{showIcon && (
+); } function SidebarMenuSub({ className, ...props }: React.ComponentProps
+); } function SidebarMenuSubItem({ className, ...props }: React.ComponentProps
+); } function SidebarMenuSubButton({ asChild = false, size = "md", isActive = false, className, ...props }: React.ComponentProps
+& { asChild?: boolean; size?: "sm" | "md"; isActive?: boolean; }) { const Comp = asChild ? Slot : "a"; return (
+); } function TableHeader({ className, ...props }: React.ComponentProps
+); } function TableBody({ className, ...props }: React.ComponentProps
+); } function TableFooter({ className, ...props }: React.ComponentProps
+); } function TableRow({ className, ...props }: React.ComponentProps
+); } function TableHead({ className, ...props }: React.ComponentProps
+); } function TableCell({ className, ...props }: React.ComponentProps
+); } function TableCaption({ className, ...props }: React.ComponentProps
+svg]:px-4", icon: "size-9 rounded-md", }, }, defaultVariants: { variant: "default", size: "default", }, }, ); function Button({ className, variant, size, asChild = false, ...props }: React.ComponentProps
+& { asChild?: boolean; }) { const Comp = asChild ? Slot : "button"; return (
+; } function CollapsibleTrigger({ ...props }: React.ComponentProps
+); } function CollapsibleContent({ ...props }: React.ComponentProps
+; } function DropdownMenuPortal({ ...props }: React.ComponentProps
+); } function DropdownMenuTrigger({ ...props }: React.ComponentProps
+); } function DropdownMenuContent({ className, sideOffset = 4, ...props }: React.ComponentProps
+); } function DropdownMenuGroup({ ...props }: React.ComponentProps
+); } function DropdownMenuItem({ className, inset, variant = "default", ...props }: React.ComponentProps
+); } function DropdownMenuCheckboxItem({ className, children, checked, ...props }: React.ComponentProps
+); } function DropdownMenuRadioGroup({ ...props }: React.ComponentProps
+); } function DropdownMenuRadioItem({ className, children, ...props }: React.ComponentProps
+); } function DropdownMenuLabel({ className, inset, ...props }: React.ComponentProps
+); } function DropdownMenuSeparator({ className, ...props }: React.ComponentProps
+); } function DropdownMenuShortcut({ className, ...props }: React.ComponentProps
+); } function DropdownMenuSub({ ...props }: React.ComponentProps
+; } function DropdownMenuSubTrigger({ className, inset, children, ...props }: React.ComponentProps
+); } function DropdownMenuSubContent({ className, ...props }: React.ComponentProps
+; } function SelectGroup({ ...props }: React.ComponentProps
+; } function SelectValue({ ...props }: React.ComponentProps
+; } function SelectTrigger({ className, size = "default", children, ...props }: React.ComponentProps
+& { size?: "sm" | "default"; }) { return (
+); } function SelectContent({ className, children, position = "popper", ...props }: React.ComponentProps
+); } function SelectLabel({ className, ...props }: React.ComponentProps
+); } function SelectItem({ className, children, ...props }: React.ComponentProps
+); } function SelectSeparator({ className, ...props }: React.ComponentProps
+); } function SelectScrollUpButton({ className, ...props }: React.ComponentProps
+); } function SelectScrollDownButton({ className, ...props }: React.ComponentProps
+; } function ContextMenuTrigger({ ...props }: React.ComponentProps
+); } function ContextMenuGroup({ ...props }: React.ComponentProps
+); } function ContextMenuPortal({ ...props }: React.ComponentProps
+); } function ContextMenuSub({ ...props }: React.ComponentProps
+; } function ContextMenuRadioGroup({ ...props }: React.ComponentProps
+); } function ContextMenuSubTrigger({ className, inset, children, ...props }: React.ComponentProps
+); } function ContextMenuSubContent({ className, ...props }: React.ComponentProps
+); } function ContextMenuContent({ className, ...props }: React.ComponentProps
+); } function ContextMenuItem({ className, inset, variant = "default", ...props }: React.ComponentProps
+); } function ContextMenuCheckboxItem({ className, children, checked, ...props }: React.ComponentProps
+); } function ContextMenuRadioItem({ className, children, ...props }: React.ComponentProps
+); } function ContextMenuLabel({ className, inset, ...props }: React.ComponentProps
+); } function ContextMenuSeparator({ className, ...props }: React.ComponentProps
+); } function ContextMenuShortcut({ className, ...props }: React.ComponentProps
+= FieldPath
+= { name: TName; }; const FormFieldContext = React.createContext
+( {} as FormFieldContextValue, ); const FormField =
+({ ...props }: ControllerProps
+{ return (
+{ const fieldContext = React.useContext(FormFieldContext); const itemContext = React.useContext(FormItemContext); const { getFieldState } = useFormContext(); const formState = useFormState({ name: fieldContext.name }); const fieldState = getFieldState(fieldContext.name, formState); if (!fieldContext) { throw new Error("useFormField should be used within
+"); } const { id } = itemContext; return { id, name: fieldContext.name, formItemId: `${id}-form-item`, formDescriptionId: `${id}-form-item-description`, formMessageId: `${id}-form-item-message`, ...fieldState, }; }; type FormItemContextValue = { id: string; }; const FormItemContext = React.createContext
+( {} as FormItemContextValue, ); function FormItem({ className, ...props }: React.ComponentProps
+) { const id = React.useId(); return (
+); } function FormLabel({ className, ...props }: React.ComponentProps
+) { const { error, formItemId } = useFormField(); return (
+); } function FormControl({ ...props }: React.ComponentProps
+) { const { error, formItemId, formDescriptionId, formMessageId } = useFormField(); return (
+); } function FormDescription({ className, ...props }: React.ComponentProps
+) { const { formDescriptionId } = useFormField(); return (
+); } function FormMessage({ className, ...props }: React.ComponentProps
+) { const { error, formMessageId } = useFormField(); const body = error ? String(error?.message ?? "") : props.children; if (!body) { return null; } return (
+{body}
+void; }; type CarouselContextProps = { carouselRef: ReturnType
+[0]; api: ReturnType
+void; canScrollPrev: boolean; canScrollNext: boolean; } & CarouselProps; const CarouselContext = React.createContext
+(null); function useCarousel() { const context = React.useContext(CarouselContext); if (!context) { throw new Error("useCarousel must be used within a
+"); } return context; } function Carousel({ orientation = "horizontal", opts, setApi, plugins, className, children, ...props }: React.ComponentProps
+{ api?.scrollNext(); }, [api]); const handleKeyDown = React.useCallback( (event: React.KeyboardEvent
+{ api?.off("select", onSelect); }; }, [api, onSelect]); return (
+); } function CarouselContent({ className, ...props }: React.ComponentProps
+) { const { carouselRef, orientation } = useCarousel(); return (
+); } function CarouselItem({ className, ...props }: React.ComponentProps
+) { const { orientation } = useCarousel(); return (
+); } function CarouselPrevious({ className, variant = "outline", size = "icon", ...props }: React.ComponentProps
+) { const { orientation, scrollPrev, canScrollPrev } = useCarousel(); return (
+Previous slide
+); } function CarouselNext({ className, variant = "outline", size = "icon", ...props }: React.ComponentProps
+) { const { orientation, scrollNext, canScrollNext } = useCarousel(); return (
+Next slide
+void; } export function ConfirmDialog({ isOpen, title, message, confirmText = "Confirm", cancelText = "Cancel", type = "default", onConfirm, onClose }: ConfirmDialogProps) { return (
+{isOpen && (
+{cancelText}
+{confirmText}
+void; } export function Pagination({ currentPage, totalPages, totalItems, itemsPerPage, onPageChange }: PaginationProps) { if (totalPages
+i + 1); return (
+Page {currentPage} of {totalPages} {totalItems && itemsPerPage ? ` • ${(currentPage - 1) * itemsPerPage + 1}-${Math.min(currentPage * itemsPerPage, totalItems)} of ${totalItems}` : ""}
+Prev
+{page}
+void; }; } export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) { return (
+{description &&
+} {action && (
+{action.label}
+{ constructor(props: Props) { super(props); this.state = { hasError: false }; } static getDerivedStateFromError(error: Error): State { return { hasError: true, error }; } render() { if (this.state.hasError) { return ( this.props.fallback || (
+Something went wrong
+{ setDidError(true) } const { src, alt, style, className, ...rest } = props return didError ? (
+(schema: T) { const [errors, setErrors] = useState
+>({}); const validate = (data: unknown): data is z.infer
+{ try { schema.parse(data); setErrors({}); return true; } catch (error) { if (error instanceof z.ZodError) { const formattedErrors: Record
+api.getTransaction(id, { signal }), enabled: !!id, }); } export function useCreateTransaction() { const queryClient = useQueryClient(); return useMutation({ mutationFn: (data: Omit
+{ queryClient.invalidateQueries({ queryKey: ["transactions"] }); queryClient.invalidateQueries({ queryKey: ["sponsorships"] }); }, }); } export function useUpdateTransaction() { const queryClient = useQueryClient(); return useMutation({ mutationFn: ({ id, data }: { id: string; data: Partial
+api.getGuardian(id, { signal }), enabled: !!id, }); } export function useCreateGuardian() { const queryClient = useQueryClient(); return useMutation({ mutationFn: (data: Omit
+{ queryClient.invalidateQueries({ queryKey: ["guardians"] }); }, }); } export function useUpdateGuardian() { const queryClient = useQueryClient(); return useMutation({ mutationFn: ({ id, data }: { id: string; data: Partial
+api.getSponsorship(id, { signal }), enabled: !!id, }); } export function useCreateSponsorship() { const queryClient = useQueryClient(); return useMutation({ mutationFn: (data: Omit
+{ queryClient.invalidateQueries({ queryKey: ["sponsorships"] }); queryClient.invalidateQueries({ queryKey: ["sponsors"] }); queryClient.invalidateQueries({ queryKey: ["orphans"] }); }, }); } export function useUpdateSponsorship() { const queryClient = useQueryClient(); return useMutation({ mutationFn: ({ id, data }: { id: string; data: Partial
+api.getSponsor(id, { signal }), enabled: !!id, }); } export function useCreateSponsor() { const queryClient = useQueryClient(); return useMutation({ mutationFn: (data: Omit
+{ queryClient.invalidateQueries({ queryKey: ["sponsors"] }); }, }); } export function useUpdateSponsor() { const queryClient = useQueryClient(); return useMutation({ mutationFn: ({ id, data }: { id: string; data: Partial
+api.getOrphan(id, { signal }), enabled: !!id, }); } export function useCreateOrphan() { const queryClient = useQueryClient(); return useMutation({ mutationFn: (data: Omit
+{ queryClient.invalidateQueries({ queryKey: ["orphans"] }); }, }); } export function useUpdateOrphan() { const queryClient = useQueryClient(); return useMutation({ mutationFn: ({ id, data }: { id: string; data: Partial
+[key, String(value)] as [string, string]); if (entries.length === 0) return ""; return `?${new URLSearchParams(entries).toString()}`; }; class ApiService { private isRefreshing = false; private failedQueue: Array
+{ if (error) { prom.reject(error); } else { prom.resolve(token); } }); this.failedQueue = []; } private async handleApiResponse
+(response: Response): Promise
+null); } const apiResponse = parsed as ApiResponse
+| null; if (!response.ok) { const message = apiResponse && "error" in apiResponse ? apiResponse.error?.message : (parsed as any)?.message; const code = apiResponse && "error" in apiResponse ? apiResponse.error?.code : undefined; const details = apiResponse && "error" in apiResponse ? apiResponse.error?.details : undefined; throw new ApiError(message || `API Error: ${response.statusText}`, response.status, code, details); } if (apiResponse && (apiResponse as any).success === false) { const err = (apiResponse as any).error || {}; throw new ApiError(err.message || "Request failed", response.status, err.code, err.details); } if (apiResponse && (apiResponse as any).success === true && "data" in apiResponse) { return (apiResponse as any).data as T; } if (parsed !== null && parsed !== undefined) { return parsed as T; } return {} as T; } private async request
+(endpoint: string, options?: RequestInit & { signal?: AbortSignal }): Promise
+this.handleApiResponse
+(retryResponse)); } } const data = await this.handleApiResponse
+(response); if (isDev) { console.log(`✅ API Response: ${endpoint}`); } return data; } catch (error: any) { if (import.meta.env.DEV) { console.error(`❌ API Error: ${endpoint}`, error); } if (error instanceof ApiError) throw error; if (error?.status) { throw new ApiError(error.message || "API Error", error.status, error.code, error.details); } throw new ApiError(error?.message || "Network error occurred"); } finally { PerformanceMonitor.endMeasure(measureLabel); } } async get
+(endpoint: string, options?: RequestInit & { signal?: AbortSignal }) { return this.request
+(endpoint, { method: "GET", ...options }); } async post
+(endpoint: string, body?: unknown, options?: RequestInit & { signal?: AbortSignal }) { return this.request
+(endpoint, { method: "POST", body: body ? JSON.stringify(body) : undefined, ...options, }); } async put
+(endpoint, { method: "PUT", body: body ? JSON.stringify(body) : undefined, ...options, }); } async delete
+(endpoint, { method: "DELETE", ...options }); } async getGuardians(params?: QueryParams, options?: RequestInit & { signal?: AbortSignal }) { const query = buildQueryString(params); return this.request
+, options?: RequestInit & { signal?: AbortSignal }) { return this.request
+void; class WebSocketService { private ws: WebSocket | null = null; private listeners: Map
+): Promise
+{ const query = filters ? `?${new URLSearchParams(filters as Record
+{ await api.delete
+({})); throw new Error(error.message || "Login failed"); } const result = await response.json(); const data: AuthResponse = result.data || result; this.setTokens(data.token, data.refreshToken); this.setUser(data.user); return data; } async logout(): Promise
+; export type OrphanFormData = z.infer
+; export type SponsorFormData = z.infer
+; export type SponsorshipFormData = z.infer
+Search guardians by name, ID, or email...
+you@example.com
+Approve Orphan
+Mark as Incomplete
+Mark as Others
+Father Death Certificate
+Mother Death Certificate
+Search sponsors by name, ID, or email...
+Enter sponsor's full name
+sponsor@example.com
+United States
+Search by name, ID, email, or country...
+Search by name, ID, or age...
+Search sponsorships by sponsor or orphan...
+Search by sponsor, orphan, or ID...
+Search ${activeTab}...
+Edit User
+Delete User
+Edit Role
+Delete Role
+Enter role name
+Enter role description
+Enter user name
+Enter user email
+Enter new password
+Confirm new password
+Search orphans by name or location...
+pagination
+Go to previous page
+Go to next page
+breadcrumb
+Error loading image
+react-router-dom
+false
+react
+root
+pending
+verified
+rejected
+approved
+male
+female
+good
+needs_attention
+critical
+active
+inactive
+completed
+cancelled
+monthly
+quarterly
+annual
+payment
+donation
+expense
+failed
+create
+update
+delete
+view
+guardian
+orphan
+sponsor
+sponsorship
+transaction
+asc
+desc
+admin
+staff
+viewer
+sonner
+success
+error
+info
+top-right
+useToast must be used within a ToastProvider
+✅ Health Check:
+PASS
+FAIL
+❌ Health Check: FAIL
+POST
+Content-Type
+✅ Login Test:
+❌ Login Test: FAIL
+✅ Guardians Test:
+❌ Guardians Test: FAIL
+🧪 Running Backend Integration Tests...\n
+\n✅ Tests Complete
+email
+password
+✅ All caches cleared
+🛠️ Dev tools available: window.devTools
+VITE_API_BASE_URL
+❌ Missing required environment variables:
+✅ Environment variables validated
+ApiError
+API Error
+An error occurred
+Network error occurred
+Performance measurement error:
+lucide-react
+Verified
+cards
+list
+createdAt
+counts
+revised
+name
+easeOut
+flex items-start justify-between mb-4
+flex items-center gap-3
+space-y-2.5 mb-4
+grid grid-cols-2 gap-2
+grid grid-cols-[auto_1fr_1fr_auto_auto_1fr_1fr_auto_auto] gap-4 items-center
+flex items-center justify-end
+space-y-6
+flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4
+relative flex-1 max-w-md w-full
+text
+flex items-center gap-2
+flex items-center gap-3 flex-wrap
+flex flex-col lg:flex-row items-start lg:items-center gap-4 lg:gap-6
+Ascending
+Descending
+grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6
+Invalid credentials. Please try again.
+flex items-center gap-4 mb-8
+white
+mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700
+space-y-5
+relative
+submit
+Signing in...
+Sign In
+id
+T
+monthlyAmount
+totalPaid
+flex items-center justify-between p-6 border-b
+Edit Sponsorship
+Add Sponsorship
+p-6 space-y-4
+grid grid-cols-2 gap-4
+block text-sm font-medium text-gray-700 mb-2
+sponsorId
+orphanId
+number
+paymentFrequency
+date
+startDate
+status
+flex items-center justify-end gap-3 pt-2
+button
+Update Sponsorship
+Unknown
+Father's Death Certificate
+Mother's Death Certificate
+prev
+next
+ArrowLeft
+ArrowRight
+Escape
+keydown
+Approved
+Sponsored
+New
+flex items-end justify-between
+flex items-center gap-4
+grid grid-cols-1 lg:grid-cols-3 gap-6
+grid grid-cols-3 gap-2
+Missing documents:
+flex flex-col items-center mb-6
+flex gap-2
+space-y-3
+flex items-center gap-2 mb-4
+grid grid-cols-2 gap-3
+flex items-center justify-between mb-4
+grid grid-cols-1 md:grid-cols-2 gap-4
+rtl
+grid grid-cols-1 md:grid-cols-3 gap-4
+grid grid-cols-[auto_1fr_auto_auto_auto_auto] gap-4 items-center
+font-semibold text-white
+relative bg-white rounded-2xl overflow-hidden shadow-2xl
+mt-4 text-center
+photo
+birthCertificate
+fatherDeathCertificate
+motherDeathCertificate
+Approve Orphan Profile?
+This orphan will be marked as approved and ready for sponsorship assignment. This is an important decision that will make the profile available for sponsor matching.
+Approve Profile
+Mark as Incomplete?
+Please select which documents are missing or need to be updated. The profile will be flagged for completion before approval.
+Mark as Others?
+This orphan will be moved to a special category for cases requiring additional review or special handling. You can change this status later if needed.
+Move to Others
+flex justify-center mb-6
+mb-8 space-y-3
+none
+currentColor
+round
+M5 13l4 4L19 7
+checkbox
+sr-only
+auto
+flex gap-4
+All
+card
+grid grid-cols-2 gap-2 mb-3
+space-y-2.5
+grid grid-cols-[auto_1fr_1fr_auto_auto_auto_auto] gap-4 items-center
+flex flex-col sm:flex-row sm:items-end justify-between gap-4
+hidden sm:inline
+sm:hidden
+flex flex-col lg:flex-row gap-4
+relative flex-1 max-w-xl w-full
+flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide
+grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4
+grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6
+overflow-x-auto
+p-6 overflow-y-auto flex-1
+mb-4
+tel
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+Add a new sponsorship
+relative mb-3
+space-y-2 max-h-48 overflow-y-auto pr-2
+flex items-center justify-between
+{searchQuery}
+space-y-2
+warning
+dashboard-stats
+Failed to load dashboard
+children
+New Orphans
+enrolled
+orphans
+grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 w-full
+space-y-6 min-w-0 w-full
+grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6
+grid grid-cols-1 gap-6
+Edit Guardian
+Add Guardian
+phone
+address
+Address
+city
+nationalId
+relationshipType
+Relationship Type
+Save
+undefined
+online
+offline
+api-health
+checking
+down
+unknown
+grid grid-cols-[auto_1fr_1fr_auto_auto] gap-4 items-center
+danger
+neutral
+flex items-baseline gap-2 flex-wrap
+Edit Sponsor
+Add Sponsor
+preferredPayment
+Update Sponsor
+Failed
+Refunded
+date-desc
+date-asc
+amount-desc
+amount-asc
+USD
+amount
+grid grid-cols-1 gap-3 sm:grid-cols-[auto_1fr_auto_auto_auto] sm:items-center
+age
+Edit Orphan
+Add Orphan
+gender
+guardianId
+educationLevel
+healthStatus
+enrollmentDate
+Update Orphan
+Create Orphan
+users
+roles
+permissions
+relative flex-1
+User
+space-y-0
+grid grid-cols-[auto_2fr_1.5fr_1fr_1fr_auto] gap-4 items-center
+hidden md:block
+grid grid-cols-[auto_2fr_1fr_1fr_auto] gap-4 items-center
+hidden lg:block
+space-y-4
+grid grid-cols-[auto_2fr_1fr] gap-4 items-center
+Create New Role
+mb-6
+Update Role
+Create Role
+Create New User
+Update User
+Create User
+link
+manual
+flex gap-3
+flex items-start gap-3 mb-4
+dashboard
+user-management
+orphan-management
+guardians
+sponsors
+sponsorships
+transactions
+This section is not available yet
+grid grid-cols-1 xl:grid-cols-[280px_1fr] gap-6
+space-y-6 min-w-0
+flex items-center justify-between mb-6
+placeholder-1
+placeholder-2
+placeholder-3
+placeholder-4
+This Week
+absolute inset-0 flex items-center justify-center
+grid grid-cols-2 gap-3 mb-4
+flex items-center gap-2 flex-wrap
+flex items-baseline gap-2
+grid grid-cols-[auto_1fr_auto_auto_auto_auto_auto] gap-4 items-center
+recharts
+flex items-center justify-between mb-6 flex-wrap gap-4
+flex gap-4 flex-wrap
+day
+12px
+steps
+calories
+dateSignedUp
+siblingCount
+revisedCount
+spring
+grid grid-cols-[auto_1fr_1fr_auto_auto_auto_auto_auto_auto] gap-4 items-center
+flex gap-3 overflow-x-auto pb-2 scrollbar-hide
+flex gap-3 overflow-x-auto pb-2 scrollbar-hide items-center
+Dashboard
+overview
+Overview
+analytics
+Analytics
+reports
+Reports
+programs
+Programs
+education
+Education
+vocational
+Vocational Training
+recreation
+Recreation
+counseling
+Counseling
+schedule
+Schedule
+healthcare
+Healthcare
+checkups
+Health Checkups
+vaccination
+Vaccination Records
+medical-history
+Medical History
+appointments
+Appointments
+prescriptions
+Prescriptions
+mb-8
+flex items-center gap-3 mb-2
+space-y-1 flex-1 overflow-y-auto pr-2 -mr-2
+font-medium text-sm
+mt-1 ml-4 space-y-1 overflow-hidden
+flex items-start gap-3 mb-3
+colorHR
+colorBP
+time
+monotone
+heartRate
+url(#colorHR)
+bloodPressure
+url(#colorBP)
+grid grid-cols-2 gap-4 mb-4
+flex items-baseline gap-2 mb-1
+grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 items-center
+use client
+aspect-ratio
+alert-dialog
+alert-dialog-trigger
+alert-dialog-portal
+alert-dialog-overlay
+alert-dialog-content
+div
+alert-dialog-header
+flex flex-col gap-2 text-center sm:text-left
+alert-dialog-footer
+flex flex-col-reverse gap-2 sm:flex-row sm:justify-end
+alert-dialog-title
+alert-dialog-description
+outline
+lucide-react@0.487.0
+nav
+navigation
+mx-auto flex w-full justify-center
+ul
+pagination-content
+flex flex-row items-center gap-1
+li
+pagination-item
+size
+a
+icon
+page
+pagination-link
+ghost
+default
+gap-1 px-2.5 sm:pl-2.5
+hidden sm:block
+gap-1 px-2.5 sm:pr-2.5
+span
+pagination-ellipsis
+flex size-9 items-center justify-center
+size-4
+tabs
+flex flex-col gap-2
+tabs-list
+tabs-trigger
+tabs-content
+card-header
+card-title
+leading-none
+card-description
+card-action
+col-start-2 row-span-2 row-start-1 self-start justify-self-end
+card-content
+card-footer
+flex items-center px-6 pb-6 [.border-t]:pt-6
+slider
+relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col
+slider-track
+slider-range
+slider-thumb
+popover
+popover-trigger
+center
+popover-content
+popover-anchor
+progress
+progress-indicator
+input-otp@1.4.2
+input-otp
+flex items-center gap-2 has-disabled:opacity-50
+disabled:cursor-not-allowed
+input-otp-group
+flex items-center gap-1
+input-otp-slot
+pointer-events-none absolute inset-0 flex items-center justify-center
+animate-caret-blink bg-foreground h-4 w-px duration-1000
+input-otp-separator
+separator
+recharts@2.15.2
+.dark
+chart
+\n
+dot
+line
+dashed
+value
+string
+font-medium
+grid gap-1.5
+[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5
+items-center
+shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)
+my-0.5
+--color-bg
+--color-border
+flex flex-1 justify-between leading-none
+items-end
+bottom
+payload
+verticalAlign
+flex items-center justify-center gap-4
+top
+pb-3
+pt-3
+[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3
+object
+hover-card
+hover-card-trigger
+hover-card-portal
+hover-card-content
+sheet
+sheet-trigger
+sheet-close
+sheet-portal
+sheet-overlay
+right
+left
+sheet-content
+ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none
+sheet-header
+flex flex-col gap-1.5 p-4
+sheet-footer
+mt-auto flex flex-col gap-2 p-4
+sheet-title
+sheet-description
+scroll-area
+scroll-area-viewport
+vertical
+scroll-area-scrollbar
+flex touch-none p-px transition-colors select-none
+horizontal
+scroll-area-thumb
+react-resizable-panels@2.1.7
+resizable-panel-group
+flex h-full w-full data-[panel-group-direction=vertical]:flex-col
+resizable-panel
+resizable-handle
+size-2.5
+label
+flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50
+next-themes@0.4.6
+sonner@2.0.3
+system
+theme
+toaster group
+--normal-bg
+--normal-text
+--normal-border
+clsx
+tailwind-merge
+class-variance-authority@0.7.1
+navigation-menu
+navigation-menu-list
+group flex flex-1 list-none items-center justify-center gap-1
+navigation-menu-item
+navigation-menu-trigger
+group
+relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180
+true
+navigation-menu-content
+absolute top-full left-0 isolate z-50 flex justify-center
+navigation-menu-viewport
+navigation-menu-link
+navigation-menu-indicator
+change
+accordion
+accordion-item
+flex
+accordion-trigger
+accordion-content
+pt-0 pb-4
+vaul@1.1.2
+drawer
+drawer-trigger
+drawer-portal
+drawer-close
+drawer-overlay
+drawer-content
+drawer-header
+drawer-footer
+drawer-title
+drawer-description
+tooltip-provider
+tooltip
+tooltip-trigger
+tooltip-content
+alert
+alert-title
+col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight
+alert-description
+switch
+switch-thumb
+react-day-picker@8.10.1
+p-3
+flex flex-col sm:flex-row gap-2
+flex flex-col gap-4
+flex justify-center pt-1 relative items-center w-full
+size-7 bg-transparent p-0 opacity-50 hover:opacity-100
+absolute left-1
+absolute right-1
+flex w-full mt-2
+relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent [&:has([aria-selected].day-range-end)]:rounded-r-md
+range
+[&:has(>.day-range-end)]:rounded-r-md [&:has(>.day-range-start)]:rounded-l-md first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md
+[&:has([aria-selected])]:rounded-md
+size-8 p-0 font-normal aria-selected:opacity-100
+day-range-start aria-selected:bg-primary aria-selected:text-primary-foreground
+day-range-end aria-selected:bg-primary aria-selected:text-primary-foreground
+day-outside text-muted-foreground aria-selected:text-muted-foreground
+invisible
+ol
+breadcrumb-list
+breadcrumb-item
+inline-flex items-center gap-1.5
+breadcrumb-link
+breadcrumb-page
+breadcrumb-separator
+presentation
+[&>svg]:size-3.5
+breadcrumb-ellipsis
+radio-group
+grid gap-3
+radio-group-item
+radio-group-indicator
+relative flex items-center justify-center
+cmdk@1.1.1
+command
+Command Palette
+Search for a command to run...
+overflow-hidden p-0
+[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5
+command-input-wrapper
+flex h-9 items-center gap-2 border-b px-3
+size-4 shrink-0 opacity-50
+command-input
+placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50
+command-list
+command-empty
+command-group
+command-separator
+command-item
+command-shortcut
+toggle-group
+toggle-group-item
+avatar
+relative flex size-10 shrink-0 overflow-hidden rounded-full
+avatar-image
+aspect-square size-full
+avatar-fallback
+menubar
+menubar-menu
+menubar-group
+menubar-portal
+menubar-radio-group
+menubar-trigger
+start
+menubar-content
+destructive
+menubar-item
+menubar-checkbox-item
+pointer-events-none absolute left-2 flex size-3.5 items-center justify-center
+menubar-radio-item
+size-2 fill-current
+menubar-label
+menubar-separator
+menubar-shortcut
+menubar-sub
+menubar-sub-trigger
+ml-auto h-4 w-4
+menubar-sub-content
+dialog
+dialog-trigger
+dialog-portal
+dialog-close
+dialog-overlay
+dialog-content
+ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
+dialog-header
+dialog-footer
+dialog-title
+dialog-description
+badge
+sidebar_state
+16rem
+18rem
+3rem
+b
+expanded
+collapsed
+useSidebar must be used within a SidebarProvider.
+function
+sidebar-wrapper
+--sidebar-width
+--sidebar-width-icon
+sidebar
+offcanvas
+floating
+inset
+flex h-full w-full flex-col
+group peer text-sidebar-foreground hidden md:block
+sidebar-gap
+relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear
+group-data-[collapsible=offcanvas]:w-0
+group-data-[side=right]:rotate-180
+group-data-[collapsible=icon]:w-(--sidebar-width-icon)
+sidebar-container
+fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex
+group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l
+sidebar-inner
+trigger
+sidebar-trigger
+size-7
+rail
+sidebar-rail
+in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize
+[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize
+[[data-side=left][data-collapsible=offcanvas]_&]:-right-2
+[[data-side=right][data-collapsible=offcanvas]_&]:-left-2
+main
+sidebar-inset
+sidebar-input
+input
+sidebar-header
+header
+flex flex-col gap-2 p-2
+sidebar-footer
+footer
+sidebar-separator
+sidebar-content
+content
+flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden
+sidebar-group
+relative flex w-full min-w-0 flex-col p-2
+sidebar-group-label
+group-label
+group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0
+sidebar-group-action
+group-action
+after:absolute after:-inset-2 md:after:hidden
+group-data-[collapsible=icon]:hidden
+sidebar-group-content
+group-content
+sidebar-menu
+menu
+flex w-full min-w-0 flex-col gap-1
+sidebar-menu-item
+menu-item
+sidebar-menu-button
+menu-button
+sidebar-menu-action
+menu-action
+sidebar-menu-badge
+menu-badge
+sidebar-menu-skeleton
+menu-skeleton
+flex h-8 items-center gap-2 rounded-md px-2
+size-4 rounded-md
+menu-skeleton-icon
+menu-skeleton-text
+--skeleton-width
+sidebar-menu-sub
+menu-sub
+sidebar-menu-sub-item
+menu-sub-item
+md
+sm
+sidebar-menu-sub-button
+menu-sub-button
+table
+table-container
+relative w-full overflow-x-auto
+thead
+table-header
+[&_tr]:border-b
+tbody
+table-body
+[&_tr:last-child]:border-0
+tfoot
+table-footer
+tr
+table-row
+th
+table-head
+td
+table-cell
+p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]
+caption
+table-caption
+separator-root
+size-9 rounded-md
+border border-input bg-transparent hover:bg-accent hover:text-accent-foreground
+toggle
+checkbox-indicator
+flex items-center justify-center text-current transition-none
+size-3.5
+collapsible
+collapsible-trigger
+collapsible-content
+dropdown-menu
+dropdown-menu-portal
+dropdown-menu-trigger
+dropdown-menu-content
+dropdown-menu-group
+dropdown-menu-item
+dropdown-menu-checkbox-item
+dropdown-menu-radio-group
+dropdown-menu-radio-item
+dropdown-menu-label
+dropdown-menu-separator
+dropdown-menu-shortcut
+dropdown-menu-sub
+dropdown-menu-sub-trigger
+ml-auto size-4
+dropdown-menu-sub-content
+select
+select-group
+select-value
+select-trigger
+size-4 opacity-50
+popper
+select-content
+p-1
+select-label
+select-item
+absolute right-2 flex size-3.5 items-center justify-center
+select-separator
+select-scroll-up-button
+flex cursor-default items-center justify-center py-1
+select-scroll-down-button
+textarea
+skeleton
+context-menu
+context-menu-trigger
+context-menu-group
+context-menu-portal
+context-menu-sub
+context-menu-radio-group
+context-menu-sub-trigger
+ml-auto
+context-menu-sub-content
+context-menu-content
+context-menu-item
+context-menu-checkbox-item
+context-menu-radio-item
+context-menu-label
+context-menu-separator
+context-menu-shortcut
+react-hook-form@7.55.0
+useFormField should be used within <FormField>
+form-item
+grid gap-2
+form-label
+form-control
+p
+form-description
+form-message
+embla-carousel-react@8.6.0
+x
+y
+reInit
+region
+carousel
+overflow-hidden
+carousel-content
+-ml-4
+-mt-4 flex-col
+slide
+carousel-item
+pl-4
+pt-4
+carousel-previous
+absolute size-8 rounded-full
+carousel-next
+Confirm
+flex justify-end gap-3
+flex items-center justify-center min-h-screen
+animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600
+mt-2 text-gray-600
+flex items-center justify-center w-full h-full
+zod
+audit-logs
+content-type
+Request failed
+data
+GET
+Session expired
+PUT
+DELETE
+Export failed
+Report generation failed
+file
+entityType
+entityId
+Upload failed
+auth_token
+refresh_token
+user
+Login failed
+Logout error:
+No refresh token
+Token refresh failed
+Name must be at least 2 characters
+Invalid phone number
+Invalid email address
+Address must be at least 5 characters
+City is required
+National ID is required
+Relationship type is required
+Age must be between 0 and 18
+Guardian is required
+Education level is required
+Payment method is required
+Sponsor is required
+Orphan is required
+Amount must be greater than 0
+Start date is required
+General / Common
+- Retry → إعادة المحاولة
+- View Details → عرض التفاصيل
+- Created → أُنشئ
+- Created At → تاريخ الإنشاء
+- Revised → مُراجَع
+- Counts → العدد
+- Total → الإجمالي
+- Status → الحالة
+- Active → نشط
+- Inactive → غير نشط
+- Pending → قيد الانتظار
+- Completed → مكتمل
+- Cancelled → ملغي
+- Approved → مُعتمد
+- Rejected → مرفوض
+- Verified → موثّق
+- Unknown → غير معروف
+
+Authentication / Login
+- Welcome back → مرحبًا بعودتك
+- Email → البريد الإلكتروني
+- Password → كلمة المرور
+- Signing in… → جارٍ تسجيل الدخول…
+- Sign In → تسجيل الدخول
+- Invalid credentials. Please try again. → بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى
+- Secure access to Trahom Dashboard → دخول آمن إلى لوحة تحكم تراحم
+
+Navigation / Sections
+- Dashboard → لوحة التحكم
+- Overview → نظرة عامة
+- Analytics → التحليلات
+- Reports → التقارير
+- Orphan Management → إدارة الأيتام
+- Orphans → الأيتام
+- Guardians → الأوصياء
+- Sponsorship → الكفالة
+- Sponsors → الكفلاء
+- Sponsorships → الكفالات
+- Transactions → المعاملات
+- Programs → البرامج
+- Education → التعليم
+- Vocational Training → التدريب المهني
+- Recreation → الأنشطة الترفيهية
+- Counseling → الإرشاد والدعم النفسي
+- Schedule → الجدول الزمني
+- Healthcare → الرعاية الصحية
+- Health Checkups → الفحوصات الصحية
+- Vaccination Records → سجلات التطعيم
+- Medical History → السجل الطبي
+- Appointments → المواعيد
+- Prescriptions → الوصفات الطبية
+
+Guardians (List / Page)
+- Manage and view all guardian records — → إدارة وعرض جميع سجلات الأوصياء
+- National ID → الرقم الوطني
+- Name → الاسم
+- Email → البريد الإلكتروني
+- Phone → رقم الهاتف
+- Sort by: → ترتيب حسب:
+- Date → التاريخ
+- Ascending → تصاعدي
+- Descending → تنازلي
+- Unable to load guardians from the API. → تعذّر تحميل بيانات الأوصياء من الخادم
+
+Orphan Profile
+- Orphan Profile → ملف اليتيم
+- Edit Profile → تعديل الملف
+- Review Actions → إجراءات المراجعة
+- Approve → اعتماد
+- Incomplete → غير مكتمل
+- Others → أخرى
+- Birth Date → تاريخ الميلاد
+- ID Number → رقم الهوية
+- Code → الرمز
+
+Documents
+- Documents Gallery → معرض الوثائق
+- Photo → صورة
+- Birth Certificate → شهادة الميلاد
+- Father’s Certificate → شهادة وفاة الأب
+- Mother’s Certificate → شهادة وفاة الأم
+
+Guardian Information (inside Orphan Profile)
+- Guardian Information → معلومات الوصي
+- View Profile → عرض الملف
+- Guardian Name → اسم الوصي
+- Relation → صلة القرابة
+- Phone Number → رقم الهاتف
+- Place → مكان الإقامة
+
+Health
+- Health Status → الحالة الصحية
+- Current Status → الوضع الحالي
+- Medical Needs → الاحتياجات الطبية
+
+Sponsorship (Orphan)
+- Assign Sponsor → تعيين كفيل
+- Sponsor Name → اسم الكفيل
+- Monthly Amount → المبلغ الشهري
+- Last Payment → آخر دفعة
+- Not currently sponsored → غير مكفول حاليًا
+- Orphan must be approved before sponsorship can be assigned → يجب اعتماد ملف اليتيم قبل تعيين كفالة
+
+Siblings
+- Siblings → الإخوة
+- Age → العمر
+- Gender → الجنس
+
+Gallery Navigation
+- Use arrow keys to navigate → استخدم أسهم لوحة المفاتيح للتنقل
+- Press ESC to close → اضغط ESC للإغلاق
+
+System / Errors
+- Unable to load orphan → تعذّر تحميل بيانات اليتيم
+- Please check the API connection and try again. → يرجى التحقق من الاتصال بالخادم والمحاولة مرة أخرى
+
+Sponsors (List / Page)
+- Sponsorship Management → إدارة الكفالات
+- Sponsors → الكفلاء
+- Total sponsors: → إجمالي الكفلاء:
+- Create Sponsor → إضافة كفيل
+- Create → إنشاء
+- No sponsors found → لم يتم العثور على كفلاء
+- Unable to load sponsors from the API. → تعذّر تحميل بيانات الكفلاء من الخادم
+- Search sponsors by name, ID, or email… → البحث عن كفيل بالاسم أو الرقم أو البريد الإلكتروني
+- Country → الدولة
+- Joined → تاريخ الانضمام
+- Sponsorships → عدد الكفالات
+
+Create / Edit Sponsor (Modal)
+- Create New Sponsor → إضافة كفيل جديد
+- Add a new sponsor to the system → إضافة كفيل جديد إلى النظام
+- Full Name * → الاسم الكامل *
+- Email Address * → البريد الإلكتروني *
+- Phone Number * → رقم الهاتف *
+- Country * → الدولة *
+- Sponsor Created Successfully! → تم إنشاء الكفيل بنجاح
+- has been added to the system → تمّت إضافته إلى النظام
+- Edit Sponsor → تعديل الكفيل
+- Update Sponsor → تحديث بيانات الكفيل
+- Inactive → غير نشط
+
+Sponsorships (List / Page)
+- Active Sponsorships → الكفالات النشطة
+- Total: → الإجمالي:
+- No sponsorships found → لا توجد كفالات
+- Search sponsorships by sponsor or orphan… → البحث في الكفالات حسب الكفيل أو اليتيم
+- Sponsor → الكفيل
+- Orphan → اليتيم
+- Start Date → تاريخ البدء
+- Next Payment → الدفعة القادمة
+
+Create / Edit Sponsorship (Modal)
+- Add Sponsorship → إضافة كفالة
+- Edit Sponsorship → تعديل الكفالة
+- Sponsor * → الكفيل *
+- Orphan * → اليتيم *
+- Monthly Amount * → المبلغ الشهري *
+- Payment Frequency * → وتيرة الدفع *
+- Monthly → شهري
+- Quarterly → ربع سنوي
+- Annual → سنوي
+- Start Date * → تاريخ البدء *
+- Status → الحالة
+- Saving… → جارٍ الحفظ…
+- Create Sponsorship → إنشاء كفالة
+- Update Sponsorship → تحديث الكفالة
+- Cancel → إلغاء
+
+Sponsorship Confirmation / Messages
+- Sponsorship Created Successfully! → تم إنشاء الكفالة بنجاح
+- The sponsorship will start in → ستبدأ الكفالة في
+- Suggested monthly amount: $150 - $250 → المبلغ الشهري المقترح: 150 – 250 دولار
+
+Transactions (Financials)
+- Financials → الشؤون المالية
+- Transactions → المعاملات
+- Total records: → إجمالي السجلات:
+- Amount → المبلغ
+- Date → التاريخ
+- Type → النوع
+- Payment → دفعة
+- Donation → تبرع
+- Expense → مصروف
+- Completed → مكتمل
+- Failed → فشل
+- Refunded → مسترد
+- No transactions found → لا توجد معاملات
+- Unable to load transactions from the API. → تعذّر تحميل المعاملات من الخادم
+
+Common Actions
+- Save → حفظ
+- Delete → حذف
+- Edit → تعديل
+- View → عرض
+- Close → إغلاق
+
+Dashboard
+- Trahom Dashboard → لوحة تحكم تراحم
+- Overview → نظرة عامة
+- Welcome back, → مرحبًا بعودتك،
+
+Metrics / Stats
+- Total Orphans → إجمالي الأيتام
+- New Orphans → الأيتام الجدد
+- Approved → المعتمدون
+- Sponsored → المكفولون
+- children → طفل
+- enrolled → مسجّل
+- orphans → أيتام
+- Failed to load dashboard → تعذّر تحميل لوحة التحكم
+
+Quick Stats / Demographics
+- Demographics → الخصائص الديموغرافية
+- Male Orphans → الأيتام الذكور
+- Female Orphans → الأيتام الإناث
+- Average Age → متوسط العمر
+- years → سنة
+- Parental Status → حالة الوالدين
+- Father Deceased → الأب متوفى
+- Mother Deceased → الأم متوفاة
+- Both Deceased → كلا الوالدين متوفيان
+
+Tasks & Alerts
+- Today’s Tasks → مهام اليوم
+- Daily Progress → التقدم اليومي
+- Weekly Activity → النشاط الأسبوعي
+- View All Tasks → عرض جميع المهام
+- Recent Alerts → التنبيهات الأخيرة
+- On track → ضمن المسار
+- Attendance → الحضور
+- Tutoring → الدعم التعليمي
+
+User Management
+- System Administration → إدارة النظام
+- User Management → إدارة المستخدمين
+- Users → المستخدمون
+- Roles → الأدوار
+- Permissions → الصلاحيات
+- Add User → إضافة مستخدم
+- Add Role → إضافة دور
+- Edit User → تعديل المستخدم
+- Delete User → حذف المستخدم
+- Edit Role → تعديل الدور
+- Delete Role → حذف الدور
+
+Users
+- Name → الاسم
+- Email → البريد الإلكتروني
+- Role → الدور
+- Status → الحالة
+- Last Login → آخر تسجيل دخول
+- No users found → لا يوجد مستخدمون
+- Try adjusting your search criteria → جرّب تعديل معايير البحث
+
+Roles
+- Create New Role → إنشاء دور جديد
+- Role Name → اسم الدور
+- Description → الوصف
+- Permissions granted → الصلاحيات الممنوحة
+- assigned → مخصّص
+- No roles found → لا توجد أدوار
+
+Permissions
+- Permission Name → اسم الصلاحية
+- Permission Description → وصف الصلاحية
+- No permissions found → لا توجد صلاحيات
+
+Create / Edit User
+- Create New User → إنشاء مستخدم جديد
+- Update User → تحديث المستخدم
+- Enter user name → أدخل اسم المستخدم
+- Enter user email → أدخل البريد الإلكتروني
+- Suspended → موقوف
+
+Reset Password
+- Reset Password → إعادة تعيين كلمة المرور
+- Send Reset Link → إرسال رابط إعادة التعيين
+- Set Manually → تعيين يدوي
+- Reset Link Sent! → تم إرسال رابط إعادة التعيين
+- Password reset instructions have been sent to → تم إرسال تعليمات إعادة تعيين كلمة المرور إلى
+- New Password → كلمة مرور جديدة
+- Confirm Password → تأكيد كلمة المرور
+- Password must be at least 8 characters with letters and numbers → يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على حروف وأرقام
+
+Confirmations / Dialogs
+- Confirm → تأكيد
+- Cancel → إلغاء
+- Approve Orphan Profile? → هل تريد اعتماد ملف اليتيم؟
+- Approve Profile → اعتماد الملف
+- Mark as Incomplete? → وضع كغير مكتمل؟
+- Please select which documents are missing or need to be updated. → يرجى تحديد الوثائق الناقصة أو التي تحتاج إلى تحديث
+- Mark as Others? → نقل إلى فئة أخرى؟
+- Move to Others → نقل إلى أخرى
+
+System / Network
+- You are offline. Some features may be unavailable. → أنت غير متصل بالإنترنت. قد لا تكون بعض الميزات متاحة.
+- API Status → حالة الخادم
+- Checking → جارٍ التحقق
+- Down → متوقف
+- Unknown → غير معروف
+
+Forms / Validation Messages
+- Name must be at least 2 characters → يجب ألا يقل الاسم عن حرفين
+- Invalid phone number → رقم الهاتف غير صالح
+- Invalid email address → البريد الإلكتروني غير صالح
+- Address must be at least 5 characters → يجب ألا يقل العنوان عن 5 أحرف
+- City is required → المدينة مطلوبة
+- National ID is required → الرقم الوطني مطلوب
+- Relationship type is required → صلة القرابة مطلوبة
+- Age must be between 0 and 18 → يجب أن يكون العمر بين 0 و18 سنة
+- Guardian is required → يجب تحديد الوصي
+- Education level is required → المستوى التعليمي مطلوب
+- Payment method is required → طريقة الدفع مطلوبة
+- Sponsor is required → يجب اختيار كفيل
+- Orphan is required → يجب اختيار يتيم
+- Amount must be greater than 0 → يجب أن يكون المبلغ أكبر من صفر
+- Start date is required → تاريخ البدء مطلوب
+
+Guardian (Create / Edit)
+- Add Guardian → إضافة وصي
+- Edit Guardian → تعديل الوصي
+- Address → العنوان
+- City → المدينة
+- Relationship Type → صلة القرابة
+- Saving… → جارٍ الحفظ…
+
+Orphan (Create / Edit)
+- Add Orphan → إضافة يتيم
+- Edit Orphan → تعديل اليتيم
+- Gender → الجنس
+- Male → ذكر
+- Female → أنثى
+- Education Level → المستوى التعليمي
+- Enrollment Date → تاريخ التسجيل
+- Health Status → الحالة الصحية
+- Good → جيدة
+- Needs attention → تحتاج إلى متابعة
+- Critical → حرجة
+- Create Orphan → إنشاء يتيم
+- Update Orphan → تحديث بيانات اليتيم
+
+Sponsorship Profile
+- Sponsorship Details → تفاصيل الكفالة
+- Sponsorship ID → رقم الكفالة
+- Duration → المدة
+- Financial Summary → الملخص المالي
+- Total Donated → إجمالي التبرعات
+- Total Payments → إجمالي الدفعات
+- Sponsorship Parties → أطراف الكفالة
+- Sponsor ID → رقم الكفيل
+- Orphan ID → رقم اليتيم
+- Transaction History → سجل المعاملات
+- No transactions yet → لا توجد معاملات حتى الآن
+
+Guardian Profile
+- Guardian Profile → ملف الوصي
+- Guardian ID → رقم الوصي
+- Location → الموقع
+- Statistics → الإحصائيات
+- Total Orphans → إجمالي الأيتام
+- Pending Review → قيد المراجعة
+- Orphans Under Support → الأيتام تحت الدعم
+- No orphans under this guardian’s care → لا يوجد أيتام تحت رعاية هذا الوصي
+
+Navigation / Pagination
+- Previous → السابق
+- Next → التالي
+- Go to previous page → الانتقال إلى الصفحة السابقة
+- Go to next page → الانتقال إلى الصفحة التالية
+- Page → صفحة
+- of → من
+
+Empty / State Messages
+- No data found → لا توجد بيانات
+- This section is not available yet → هذا القسم غير متاح حاليًا
+- Loading… → جارٍ التحميل…
+
+System / API / Auth
+- Session expired → انتهت الجلسة
+- Login failed → فشل تسجيل الدخول
+- Logout error → خطأ أثناء تسجيل الخروج
+- Network error occurred → حدث خطأ في الشبكة
+- Request failed → فشل الطلب
+- API Error → خطأ في الخادم
+- Unauthorized → غير مصرح
+- You do not have permission to view this page. → لا تملك الصلاحية لعرض هذه الصفحة
+- Go Home → العودة إلى الصفحة الرئيسية
+
+Success / Status Messages
+- Success → تم بنجاح
+- Error → خطأ
+- Warning → تحذير
+- Info → معلومات
+- All caches cleared → تم مسح جميع الذاكرات المؤقتة
+- Environment variables validated → تم التحقق من متغيرات البيئة
+
+Buttons / States
+- Save → حفظ
+- Saving… → جارٍ الحفظ…
+- More pages → صفحات أخرى
+
+Loading / Error Messages
+- Unable to load sponsorship → تعذّر تحميل الكفالة
+- Unable to load sponsorships from the API. → تعذّر تحميل الكفالات من الخادم
+- Unable to load guardian → تعذّر تحميل بيانات الوصي
+- Export failed → فشل التصدير
+- Report generation failed → فشل إنشاء التقرير
+- Upload failed → فشل الرفع
+
+Auth / Session
+- Logout error → خطأ أثناء تسجيل الخروج
+- Session expired → انتهت الجلسة
+- No refresh token → لا يوجد رمز تحديث
+- Token refresh failed → فشل تحديث الرمز
+
+Password Reset (Instructional Text)
+- Reset Method → طريقة إعادة التعيين
+- Email to user → إرسال عبر البريد الإلكتروني
+- Direct reset → إعادة تعيين مباشرة
+- Send Password Reset Link → إرسال رابط إعادة تعيين كلمة المرور
+- A secure password reset link will be sent to … The link will expire in 24 hours. → سيتم إرسال رابط آمن لإعادة تعيين كلمة المرور، وتنتهي صلاحيته خلال 24 ساعة.
+- The user will receive an email with instructions to create a new password → سيتلقى المستخدم رسالة تتضمن تعليمات لإنشاء كلمة مرور جديدة
+- Password reset instructions have been sent to {user?.email} → تم إرسال تعليمات إعادة تعيين كلمة المرور إلى {user?.email}
+
+Empty / State Messages
+- No active sponsorships → لا توجد كفالات نشطة
+- No orphans under this guardian’s care → لا يوجد أيتام تحت رعاية هذا الوصي
